@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Founding Sprint problem board</title>
+<meta name="claude:search" content="A clickable prototype of a hackathon problem board with team permissions. People sign in with a listed email, claim open problems for their own team, add problems, and release only what their team holds. Organisers get a people list and an activity log. Light page, white cards, yellow pill buttons, like a sign-up board or bounty list.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --bg:#F6F8FC;--paper:#EAF1FB;--card:#fff;--ink:#111;--grey:#4A5568;
+  --line:#E1E8F3;--field:#8592a6;--mine:#EAF1FB;
+  --night:#111;--night-line:#2A2A2A;--night-fg:#F1F4F9;--night-muted:#A0AEC0;
+  --yellow:#FFE11B;--yellowdk:#F5D500;--blue:#0A66C2;--link:#084E96;
+  --red:#b42318;--soft:0 18px 40px -24px rgba(10,60,120,.28);--head:Poppins,Inter,system-ui,sans-serif}
+*{margin:0;padding:0;box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);letter-spacing:-.03em;line-height:1.12}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+[hidden]{display:none!important}
+.shell{max-width:1120px;margin:0 auto;padding:22px 28px 64px}
+.btn{font:600 15px/1.25 var(--head);min-height:48px;padding:10px 22px;border-radius:999px;background:var(--yellow);color:var(--ink);border:1px solid var(--yellow);transition:background .15s,color .15s,border-color .15s}
+.btn:hover{background:var(--yellowdk);border-color:var(--yellowdk)}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--ink)}.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.danger{background:var(--card);color:var(--red);border-color:var(--red)}.btn.danger:hover{background:var(--red);color:#fff}
+input,select,textarea{font-size:16px;font-weight:500;background:var(--card);border:1px solid var(--field);border-radius:12px;padding:9px 12px;width:100%;min-height:48px}
+textarea{min-height:76px;resize:vertical;font-weight:500}
+label{font-size:14px;font-weight:600;color:var(--grey)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.proto{background:var(--night);color:var(--night-fg)}.proto b{color:var(--yellow)}.proto :focus-visible{outline-color:var(--yellow)}
+.proto>div{max-width:1120px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:14px}
+.proto p{flex:1 1 300px}.proto label{color:var(--night-fg);white-space:nowrap}
+.proto select{width:auto;max-width:100%;flex:0 1 300px;border-color:var(--card);border-radius:999px;padding-inline:16px;min-height:44px}
+</style>
+<aside class="proto" aria-label="Prototype controls"><div>
+  <p><b>Prototype.</b> Claims, emails and activity are samples, and changes reset on refresh.</p>
+  <label for="as">View as</label><select id="as"></select>
+</div></aside>
+
+<style>
+.hero{border-bottom:1px solid var(--line)}.hero>div{max-width:1120px;margin:0 auto;padding:0 28px clamp(30px,5vw,52px)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;padding:16px 0;position:relative;margin-bottom:clamp(26px,4vw,46px)}
+.bar::after{content:"";position:absolute;bottom:0;left:calc(50% - 50vw);width:100vw;height:1px;background:var(--line)}
+.lockup{display:flex;align-items:center;gap:12px;font:700 18px/1.1 var(--head);letter-spacing:-.02em;white-space:nowrap}
+.lockup svg{width:40px;height:40px;flex:none}
+.who{display:flex;align-items:center;gap:16px}.who b{display:block;font-weight:700;line-height:1.3}.who small{font-size:14px;color:var(--grey);display:block;overflow-wrap:anywhere}
+.lead{display:flex;align-items:flex-end;justify-content:space-between;gap:26px 48px;flex-wrap:wrap}
+h1{font-size:clamp(36px,6vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1.02}
+h1 span{color:var(--blue)}
+.sub{font:700 clamp(18px,2.3vw,25px)/1.35 var(--head);letter-spacing:-.02em;margin-top:16px}
+.sub mark{background:linear-gradient(transparent 62%,var(--yellow) 62%);color:inherit;padding:0 2px}
+.stat{display:flex;gap:34px}.stat div{font-size:14px;color:var(--grey)}.stat b{display:block;font:800 40px/1.1 var(--head);letter-spacing:-.03em;color:var(--blue)}
+@media(max-width:760px){.hero>div{padding-inline:16px}.who{width:100%;justify-content:space-between}}
+</style>
+<header class="hero"><div>
+  <div class="bar"><div class="lockup"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#0E1C28"/><g transform="translate(24 24) scale(0.900) translate(-24.77 -27.67)"><path fill="#fff" d="M10.49 26.36C10.49 25.64 11.15 25.16 12.11 25.16C13.52 25.16 14.33 25.79 14.60 27.17L19.76 27.17C19.31 23.09 16.28 21.23 12.26 21.23C7.79 21.23 5.54 23.84 5.54 26.63C5.54 33.08 15.17 30.53 15.17 33.29C15.17 34.13 14.48 34.61 13.13 34.61C11.63 34.61 10.55 33.92 10.40 32.66L5.18 32.66C5.75 36.71 8.81 38.54 12.98 38.54C17.33 38.54 20.36 36.23 20.36 32.96C20.36 26.66 10.49 29.18 10.49 26.36Z"/><rect fill="#fff" x="21.79" y="22.2" width="5.6" height="16.34" rx="0.6"/><path fill="#fff" d="M33.44 44.74V36.42C34.41 37.81 35.80 38.54 37.52 38.54C41.66 38.54 44.35 35.43 44.35 29.90C44.35 24.58 41.72 21.28 37.52 21.28C35.83 21.28 34.44 22.07 33.44 23.49V21.80H28.82V44.74ZM36.56 25.03C38.52 25.03 39.61 26.75 39.61 29.90C39.61 33.07 38.55 34.79 36.56 34.79C34.53 34.79 33.44 33.04 33.44 29.90C33.44 26.75 34.50 25.03 36.56 25.03Z"/><path fill="#F0B860" d="M24.59 10.6L30.99 18.2H18.19Z"/></g></svg>The Second Income Project</div><div class="who" id="who"></div></div>
+  <div class="lead"><div><h1>The Founding <span>Sprint</span></h1><p class="sub">Pick a problem. <mark>One team per problem.</mark></p></div><div class="stat" id="stat"></div></div>
+</div></header>
+<div class="shell">
+<style>
+nav{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;padding:4px}
+nav button{flex:none;background:none;border:0;border-radius:999px;font-weight:600;color:var(--grey);padding:9px 18px;min-height:44px}
+nav button:hover{background:var(--paper);color:var(--ink)}
+nav button[aria-selected=true]{background:var(--ink);color:#fff}
+.note{background:var(--paper);border-radius:14px;padding:14px 18px;font-size:15px;color:var(--grey);margin-bottom:22px}
+.note b{color:var(--ink);font-weight:600}
+</style>
+<nav role="tablist" id="tabs"></nav>
+<div class="note" id="note"></div>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:30px}
+.tools input{flex:1 1 220px;width:auto;background:var(--card)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 15px;min-height:44px;font-size:15px;font-weight:600;color:var(--grey)}
+.chips button:hover{background:var(--paper);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--mine);border-color:var(--link);color:var(--link)}
+.track{margin-bottom:44px}
+.th{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin-bottom:14px}
+.th span{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);width:100%}
+.th h2{font-size:28px;font-weight:800;line-height:1.2}
+.th em{font-style:normal;font-size:14px;font-weight:600;color:var(--grey);margin-left:auto}
+.p{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;display:grid;grid-template-columns:62px minmax(0,1fr) 218px;gap:20px;align-items:start;margin-bottom:14px;box-shadow:var(--soft)}
+.p.taken{background:var(--bg);box-shadow:none}
+.p.mine{background:var(--mine);border-color:var(--blue)}
+.pid{font:700 18px/1.4 var(--head);color:var(--blue)}.taken .pid{color:var(--grey)}
+.pid small{display:block;font:600 13px/1.35 Inter,sans-serif;color:var(--grey)}
+.see{font-weight:600;line-height:1.5;overflow-wrap:anywhere}
+.meta{margin-top:10px;font-size:14px;color:var(--grey);line-height:1.5;overflow-wrap:anywhere}.meta b{color:var(--ink)}
+.act{display:flex;flex-direction:column;gap:8px}
+.own{font-size:14px;color:var(--grey);text-align:center;line-height:1.4}
+.own b{display:block;font:700 18px/1.35 var(--head);color:var(--ink)}
+.lock{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:700;color:var(--ink);background:var(--line);border-radius:999px;padding:10px;text-align:center}
+.lock svg{flex:none}
+.add{font-size:15px;font-weight:600;background:none;color:var(--link);border:1px dashed var(--field);border-radius:22px;padding:16px 22px;width:100%;text-align:left}
+.add:hover{background:var(--paper);color:var(--link);border-color:var(--link)}
+.form{background:var(--card);border:1px solid var(--blue);box-shadow:var(--soft);border-radius:22px;padding:20px 22px;display:grid;gap:8px}
+.form p{font-size:15px;color:var(--grey)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.none{color:var(--grey);padding:10px 0 20px}
+@media(max-width:760px){.shell{padding:24px 16px 90px}.proto>div{padding-inline:16px}
+  .p{grid-template-columns:minmax(0,1fr);gap:12px;padding:18px}.pid small{display:inline;margin-left:8px}.own{text-align:left}}
+</style>
+<main id="view"></main>
+
+<style>
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
+.team{box-shadow:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.team.mine{background:var(--mine);border-color:var(--blue)}
+.team h2,.panel h2{font-size:22px;font-weight:800;line-height:1.2}
+.team h3{font:600 14px/1.4 Inter,sans-serif;letter-spacing:0;color:var(--grey);margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sm{font-size:14px;color:var(--grey)}
+.cap{display:flex;align-items:center;gap:8px;margin-top:8px}.cap b{flex:1;font:700 18px/1.3 var(--head)}.cap b.no{color:var(--grey);font:400 16px/1.4 Inter,sans-serif}
+.mem{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.mem span{font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 13px}
+.mem .isc{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.pr{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;font-size:15px;font-weight:600;line-height:1.4;margin-top:10px;overflow-wrap:anywhere}.pr b{font-weight:700;color:var(--link)}
+.panel{box-shadow:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:18px}
+.pform{display:grid;grid-template-columns:1fr 1.5fr 1fr auto;gap:10px;align-items:end;margin-top:14px}
+.ppl{display:grid;grid-template-columns:minmax(0,1fr) 170px 120px;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ppl:first-of-type{margin-top:14px}.ppl b{display:block;font-weight:700}.ppl small{font-size:14px;color:var(--grey);overflow-wrap:anywhere}
+.lg{display:flex;gap:4px 16px;justify-content:space-between;flex-wrap:wrap;padding:11px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.lg time{color:var(--grey);font-size:14px}
+dialog{margin:auto;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:26px;width:min(440px,calc(100vw - 32px))}
+dialog::backdrop{background:#111111b3}
+dialog h2{font-size:25px;font-weight:700;line-height:1.15}
+dialog form{display:grid;gap:8px;margin-top:16px}dialog p{font-size:15px;color:var(--grey);margin-top:6px}
+.err{color:var(--red)!important;font-weight:700}
+.foot{margin-top:40px;font-size:14px;color:var(--grey)}
+footer{background:var(--night);color:#fff;padding:26px max(16px,calc((100vw - 1064px)/2))}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111;color:#fff;border:1px solid var(--night-line);font-size:15px;font-weight:600;border-radius:22px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;z-index:9}
+#toast:empty{display:none}
+@media(max-width:760px){.pform{grid-template-columns:minmax(0,1fr)}.ppl{grid-template-columns:minmax(0,1fr) auto}.ppl>div{grid-column:1/-1}}
+</style>
+<p class="foot">Every figure written as [X] still needs the real number before Idea Day.</p>
+</div>
+<footer><div class="lockup"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#0E1C28"/><g transform="translate(24 24) scale(0.900) translate(-24.77 -27.67)"><path fill="#fff" d="M10.49 26.36C10.49 25.64 11.15 25.16 12.11 25.16C13.52 25.16 14.33 25.79 14.60 27.17L19.76 27.17C19.31 23.09 16.28 21.23 12.26 21.23C7.79 21.23 5.54 23.84 5.54 26.63C5.54 33.08 15.17 30.53 15.17 33.29C15.17 34.13 14.48 34.61 13.13 34.61C11.63 34.61 10.55 33.92 10.40 32.66L5.18 32.66C5.75 36.71 8.81 38.54 12.98 38.54C17.33 38.54 20.36 36.23 20.36 32.96C20.36 26.66 10.49 29.18 10.49 26.36Z"/><rect fill="#fff" x="21.79" y="22.2" width="5.6" height="16.34" rx="0.6"/><path fill="#fff" d="M33.44 44.74V36.42C34.41 37.81 35.80 38.54 37.52 38.54C41.66 38.54 44.35 35.43 44.35 29.90C44.35 24.58 41.72 21.28 37.52 21.28C35.83 21.28 34.44 22.07 33.44 23.49V21.80H28.82V44.74ZM36.56 25.03C38.52 25.03 39.61 26.75 39.61 29.90C39.61 33.07 38.55 34.79 36.56 34.79C34.53 34.79 33.44 33.04 33.44 29.90C33.44 26.75 34.50 25.03 36.56 25.03Z"/><path fill="#F0B860" d="M24.59 10.6L30.99 18.2H18.19Z"/></g></svg>The Second Income Project</div></footer>
+
+<dialog id="login" aria-labelledby="lt">
+  <h2 id="lt">Sign in to pick problems</h2>
+  <p>Use the email your organiser has for you. It decides your team.</p>
+  <form id="lform" novalidate>
+    <label for="lemail">Email</label>
+    <input id="lemail" type="email" autocomplete="off" placeholder="gungun@example.com">
+    <p class="err" id="lerr" role="alert" hidden></p>
+    <button class="btn main">Continue</button>
+    <button class="btn ghost" type="button" data-do="closeLogin">Just look around</button>
+  </form>
+  <p>In this prototype, any listed sample email works. The live version should use Google sign-in here.</p>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   HANDOFF NOTES
+   Front-end prototype. All data is in memory.
+   - rules : who may do what. Repeat these checks on the server; hiding a
+             button is not security.
+   - api   : the only functions that change data. Replace each body with a
+             backend call and keep the same checks.
+   - signIn: replace with Google sign-in, then look up the VERIFIED email
+             in the people list. Never trust an email or team sent by the browser.
+   - claim : must be atomic (unique key on problemId) so two teams cannot
+             claim the same problem at the same moment.
+   - Emails go only to organisers. Do not ship the people list to the browser.
+
+   people   {email (unique), name, team: teamId | null, role: "member" | "organiser"}
+   claims   {problemId (unique), team, by, at}
+   customs  {id, track, see, cost, good, team, by, at}
+   captains {team (unique), name}
+   log      {at, by, text}
+   ===================================================================== */
+{
+const MAX_CLAIMS = null;   // per team. null = no limit; set to 5 to cap it.
+
+const TEAMS = [
+  {id:"t1",name:"Sankalp", track:"Resolve"},
+  {id:"t2",name:"Shraddha",track:"Faith"},
+  {id:"t3",name:"Abhyas",  track:"Practice"},
+  {id:"t4",name:"Kaushal", track:"Skill"},
+  {id:"t5",name:"Sahyog",  track:"Cooperation"}
+];
+const ROSTER = {t1:["Gungun","Harsita","Sri"],t2:["Heena","Rita","Mihika"],t3:["Rohini","Shashank","Nidhi"],t4:["Jayalalita","Tejaswini","Aryan"],t5:["Srinivas","Vijay","Sachin"]};
+
+const TRACKS = [
+  {n:"Track 1",name:"Marketing",problems:[
+    {id:"M1",see:"Almost every registration comes from one platform.",cost:"The day we stop posting, or the algorithm moves, registrations go to near zero.",good:"A second channel bringing in [X] percent of registrations without Bhawin posting."},
+    {id:"M2",see:"People register for a free session and [X] percent never attend.",cost:"Attention we spent to earn the lead, lost at the last step.",good:"People know why they are attending and what they will get from it, short term and long term."},
+    {id:"M3",see:"Someone who hears about SIP has no way to find out what it is, what it costs, and what happens next without asking.",cost:"Every interested stranger needs a human reply before they can decide.",good:"A page a stranger can land on and self-qualify in under three minutes."},
+    {id:"M4",see:"Between a free session ending and the paid cohort opening, nothing reaches the attendee.",cost:"The warmest moment passes unused.",good:"A sequence that runs on its own from session end to cohort decision."},
+    {id:"M5",see:"People visit us and our website, but only a small number get converted.",cost:"Missed opportunity. People are looking for personal branding and reputation programmes but do not see us as one.",good:"People get enough confidence about us, the offering, the support and the intention, and then we see massive confirmations."},
+    {id:"M6",see:"We do not know how many people know us well.",cost:"People need us but they do not know it.",good:"Inbound opportunities to our SKOOL, events, LinkedIn and Marathon."},
+    {id:"M7",see:"Real results happen and are never captured. Wins sit in DMs and in people's heads.",cost:"We claim SIP works and have scattered evidence for it.",good:"A capture system that collects results while they happen, not months later. A proof page."}]},
+  {n:"Track 2",name:"Learner experience",problems:[
+    {id:"L1",see:"A participant goes quiet somewhere around week three. Nobody notices until the cohort is over, even in SKOOL.",cost:"Silent dropouts become negative conversations and bad word of mouth. It has not happened yet, but it can.",good:"Anyone going quiet is flagged within [X] days, automatically."},
+    {id:"L2",see:"Each pod captain runs their pod their own way. There is no shared playbook. Needed for the January Marathon.",cost:"Experience depends on which pod you landed in.",good:"One playbook every captain follows, written by the captains themselves."},
+    {id:"L3",see:"A participant finishes eight weeks and cannot point to what changed.",cost:"No proof for them, no case study for us.",good:"Every participant leaves with a before and after they can show publicly."},
+    {id:"L4",see:"We do not know the genuine feedback of participants, across SKOOL, events and the Marathon.",cost:"People who come to us once could become great learners, but they go away.",good:"A feedback system with sentiment analysis and an action-driven approach."},
+    {id:"L5",see:"Every learner should have a clear understanding of what they are getting from us.",cost:"The product is misunderstood, so they do not stay actively engaged.",good:"People are clear about the outcome, and take part in challenges and activities."},
+    {id:"L6",see:"People get a session invite and resources, and that is all.",cost:"They feel like they are part of an event, not an entire transformation.",good:"People get things in sequence: welcome invite, mind-opening questions, session recording, resources, follow-up resource."}]},
+  {n:"Track 3",name:"Community",problems:[
+    {id:"C1",see:"A free member who never buys gets nothing on a normal day.",cost:"The community becomes a waiting room, and people leave quietly.",good:"Something a free member gets every week that is worth showing up for."},
+    {id:"C2",see:"A new member joins and the first ten minutes are empty. No orientation, no first action.",cost:"First impression is a dead room.",good:"A first-day path that ends with the new member having posted or done something."},
+    {id:"C3",see:"Activity rises when Bhawin posts and falls when he does not.",cost:"The community has one engine and it is a person.",good:"[X] percent of weekly activity started by someone other than Bhawin."},
+    {id:"C4",see:"Members do not know what they are part of.",cost:"People sit in the community with no goal.",good:"People stay active, support others, and share their journey."}]},
+  {n:"Track 4",name:"Automation",problems:[
+    {id:"A1",see:"We have participant data in SKOOL, Luma and Excel, and we do not know what to do with it.",cost:"Many learners who join our sessions regularly never get our personal attention.",good:"A system that shows who is doing what with us: who only joins free sessions, and the conversion rate from free to paid to Marathon to Cohort."},
+    {id:"A2",see:"A sceptical professional has nothing to check before paying. There is no body of evidence to read.",cost:"The people most worth having are the ones most likely to walk away.",good:"A proof page a stranger can read for ten minutes and come out convinced."}]},
+  {n:"Track 5",name:"Ops",problems:[
+    {id:"O1",see:"Registration, reminders, attendance and follow-up are done by hand each time.",cost:"[X] hours a week that the team cannot get back, and it breaks at scale.",good:"One flow that runs a session end to end with under [X] minutes of human work."},
+    {id:"O2",see:"There is no single place showing where a participant stands right now.",cost:"Questions get answered from memory, and we find out late when someone is stuck.",good:"One view that shows every participant's status at a glance."},
+    {id:"O3",see:"Recordings, templates and resources are hard to find after the session ends.",cost:"Participants ask the same question repeatedly, and the team answers it repeatedly.",good:"A resource home where a participant finds what they need without asking."}]}
+];
+
+/* ---------- sample data ---------- */
+const ago = m => Date.now() - m*60000;
+const db = {
+  people: TEAMS.flatMap(t => ROSTER[t.id].map(n => ({email:n.toLowerCase()+"@example.com",name:n,team:t.id,role:"member"})))
+    .concat({email:"organiser@example.com",name:"Sample organiser",team:null,role:"organiser"}),
+  claims: {M2:{team:"t1",by:"Harsita",at:ago(42)},L2:{team:"t4",by:"Aryan",at:ago(30)},C2:{team:"t3",by:"Nidhi",at:ago(18)}},
+  customs: [{id:"W1",track:"Track 3",see:"Sample: members ask a question in the group and it scrolls away before anyone answers.",cost:"People stop asking.",good:"Every question gets a reply within [X] hours.",team:"t1",by:"Sri",at:ago(25)}],
+  captains: {},
+  log: [{at:ago(18),by:"Nidhi",text:"claimed C2 for Abhyas"},{at:ago(25),by:"Sri",text:"added problem W1 for Sankalp"},{at:ago(30),by:"Aryan",text:"claimed L2 for Kaushal"},{at:ago(42),by:"Harsita",text:"claimed M2 for Sankalp"}]
+};
+let nextW = 2;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s??"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
+const team = id => TEAMS.find(t => t.id === id);
+const problems = () => TRACKS.flatMap(t => t.problems.map(p => ({...p,track:t.n}))).concat(db.customs.map(c => ({...c,custom:true})));
+const problem = id => problems().find(p => p.id === id);
+const held = tid => problems().filter(p => db.claims[p.id]?.team === tid);
+const members = tid => db.people.filter(p => p.team === tid);
+
+/* ---------- rules: the permission table ---------- */
+let me = null;             // the signed-in person, or null
+const rules = {
+  admin:   () => me?.role === "organiser",
+  ours:    tid => !!me && (me.role === "organiser" || me.team === tid),
+  full:    tid => MAX_CLAIMS !== null && held(tid).length >= MAX_CLAIMS,
+  claim:   (pid,tid) => rules.ours(tid) && !db.claims[pid] && !rules.full(tid),
+  release: pid => !!db.claims[pid] && rules.ours(db.claims[pid].team),
+  add:     () => !!me,
+  remove:  p => p.custom && !db.claims[p.id] && rules.ours(p.team),
+  captain: tid => rules.ours(tid)
+};
+
+/* ---------- api: replace with backend calls ---------- */
+const need = (ok,msg) => { if (!ok) throw Error(msg); };
+const log = text => db.log.unshift({at:Date.now(),by:me.name,text});
+const api = {
+  signIn(email){
+    const p = db.people.find(x => x.email === email.trim().toLowerCase());
+    need(p, "That email isn't on the list. You can still view the board, or ask an organiser to add you.");
+    me = p;
+  },
+  claim(pid,tid){
+    need(problem(pid) && team(tid), "That problem or team no longer exists.");
+    need(!db.claims[pid], "Another team has already claimed that problem.");
+    need(!rules.full(tid), team(tid).name+" already has "+MAX_CLAIMS+" problems.");
+    need(rules.claim(pid,tid), "You can only claim for your own team.");
+    db.claims[pid] = {team:tid,by:me.name,at:Date.now()};
+    log("claimed "+pid+" for "+team(tid).name);
+  },
+  release(pid){
+    need(rules.release(pid), "Only the team that claimed this can release it.");
+    const t = db.claims[pid].team; delete db.claims[pid];
+    log("released "+pid+" from "+team(t).name);
+  },
+  add(track,see,cost,good,tid){
+    need(rules.add() && rules.ours(tid), "Sign in with a listed email to add a problem.");
+    need(see.trim(), "Describe what you see first.");
+    const id = "W"+nextW++;
+    db.customs.push({id,track,see:see.trim(),cost:cost.trim(),good:good.trim(),team:tid,by:me.name,at:Date.now()});
+    log("added problem "+id+" for "+team(tid).name);
+    return id;
+  },
+  remove(pid){
+    const p = problem(pid);
+    need(p && rules.remove(p), "Only the team that added this can remove it, and only while it's unclaimed.");
+    db.customs = db.customs.filter(c => c.id !== pid); log("removed problem "+pid);
+  },
+  captain(tid,name){
+    need(rules.captain(tid), "You can only set the captain for your own team.");
+    need(!name || members(tid).some(m => m.name === name), "The captain must be on the team.");
+    db.captains[tid] = name; log(name ? "set "+name+" as captain of "+team(tid).name : "cleared the captain of "+team(tid).name);
+  },
+  addPerson(name,email,tid){
+    need(rules.admin(), "Only organisers can change the list.");
+    name = name.trim(); email = email.trim().toLowerCase();
+    need(name && /^\S+@\S+\.\S+$/.test(email), "Enter a name and a valid email.");
+    need(!db.people.some(p => p.email === email), "That email is already on the list.");
+    db.people.push({email,name,team:tid||null,role:tid?"member":"organiser"});
+    log("gave access to "+name);
+  },
+  movePerson(email,tid){
+    need(rules.admin(), "Only organisers can change the list.");
+    const p = db.people.find(x => x.email === email);
+    if (db.captains[p.team] === p.name) db.captains[p.team] = "";
+    p.team = tid; log("moved "+p.name+" to "+team(tid).name);
+  },
+  removePerson(email){
+    need(rules.admin() && email !== me.email, "You can't remove yourself.");
+    const p = db.people.find(x => x.email === email);
+    if (db.captains[p.team] === p.name) db.captains[p.team] = "";
+    db.people = db.people.filter(x => x !== p); log("removed access for "+p.name);
+  }
+};
+
+/* ---------- screen state ---------- */
+const ui = {tab:"problems",filter:"all",q:"",adding:null,confirm:null,cap:null};
+const lockIcon = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+const teamOpts = (sel,first) => (first?`<option value="">${first}</option>`:"")+TEAMS.map(t=>`<option value="${t.id}"${t.id===sel?" selected":""}>${t.name}</option>`).join("");
+const btn = (act,id,label,cls="") => `<button class="btn ${cls}" data-do="${act}" data-id="${esc(id)}">${label}</button>`;
+
+function actions(p){
+  const c = db.claims[p.id];
+  if (c){
+    const mine = me && me.team === c.team;
+    const own = `<div class="own">${mine?"Your team has this":"Claimed by"}<b>${team(c.team).name}</b>Picked by ${esc(c.by)}</div>`;
+    if (!rules.release(p.id)) return own+`<div class="lock">${lockIcon}Locked</div>`;
+    return own+(ui.confirm===p.id
+      ? btn("release",p.id,"Yes, release "+p.id,"danger")+btn("cancel","","Keep it","ghost")
+      : btn("ask",p.id,"Release","ghost"));
+  }
+  const rm = rules.remove(p) ? (ui.confirm===p.id ? btn("remove",p.id,"Yes, remove "+p.id,"danger")+btn("cancel","","Keep it","ghost") : btn("ask",p.id,"Remove","ghost")) : "";
+  if (!me) return btn("login","","Sign in to claim","ghost");
+  if (rules.admin()) return `<select id="for-${p.id}" aria-label="Team for ${p.id}">${teamOpts("","Choose team…")}</select>`+btn("claimFor",p.id,"Assign")+rm;
+  if (rules.full(me.team)) return `<div class="lock">Team limit of ${MAX_CLAIMS} reached</div>`+rm;
+  return btn("claim",p.id,"Claim for "+team(me.team).name)+rm;
+}
+function card(p){
+  const c = db.claims[p.id];
+  return `<article class="p ${c?(me?.team===c.team?"mine":"taken"):""}" id="card-${p.id}"><div class="pid">${p.id}${p.custom?`<small>Added by ${team(p.team).name}</small>`:""}</div>
+  <div><p class="see">${esc(p.see)}</p>${p.cost?`<p class="meta"><b>What it costs:</b> ${esc(p.cost)}</p>`:""}${p.good?`<p class="meta"><b>What good looks like:</b> ${esc(p.good)}</p>`:""}</div>
+  <div class="act">${actions(p)}</div></article>`;
+}
+function addBox(t){
+  if (!rules.add()) return "";
+  if (ui.adding !== t.n) return `<button class="add" data-do="openAdd" data-id="${t.n}">+ Add your own problem to ${t.name}</button>`;
+  return `<form class="form" id="addform" data-track="${t.n}"><p>Describe something that happens, to a real person, that you could point at. Not a missing feature.</p>
+  ${rules.admin()?`<label for="ateam">Team</label><select id="ateam">${teamOpts("t1")}</select>`:""}
+  <label for="a1">What we see</label><textarea id="a1" maxlength="400" required placeholder="Someone registers and then…"></textarea>
+  <label for="a2">What it costs</label><textarea id="a2" maxlength="400" placeholder="Money, time, people or trust"></textarea>
+  <label for="a3">What good looks like</label><textarea id="a3" maxlength="400" placeholder="An outcome with a number in it, not a solution"></textarea>
+  <div class="row"><button class="btn main">Add problem</button><button class="btn ghost" type="button" data-do="closeAdd">Cancel</button></div></form>`;
+}
+function listHTML(){
+  const q = ui.q.toLowerCase();
+  const show = p => (ui.filter==="all" || (ui.filter==="open" && !db.claims[p.id]) || (ui.filter==="mine" && db.claims[p.id]?.team===me?.team))
+    && (!q || [p.id,p.see,p.cost,p.good].join(" ").toLowerCase().includes(q));
+  const plain = ui.filter==="all" && !q;
+  return TRACKS.map(t => {
+    const all = problems().filter(p => p.track===t.n), vis = all.filter(show);
+    if (!vis.length && !plain) return "";
+    return `<section class="track"><div class="th"><span>${t.n}</span><h2>${t.name}</h2><em>${all.filter(p=>!db.claims[p.id]).length} of ${all.length} open</em></div>${vis.map(card).join("")}${plain?addBox(t):""}</section>`;
+  }).join("") || `<p class="none">${ui.filter==="mine"&&!q?"Your team hasn't claimed anything yet. Open problems are under All.":"No problems match. Try another word or filter."}</p>`;
+}
+function problemsView(){
+  const all = problems(), f = [["all","All",all.length],["open","Open",all.filter(p=>!db.claims[p.id]).length]];
+  if (me?.team) f.push(["mine","My team",held(me.team).length]);
+  return `<div class="tools"><div class="chips">${f.map(x=>`<button data-do="filter" data-id="${x[0]}" aria-pressed="${ui.filter===x[0]}">${x[1]} ${x[2]}</button>`).join("")}</div>
+  <input id="q" type="search" placeholder="Search problems" aria-label="Search problems" value="${esc(ui.q)}"></div><div id="list">${listHTML()}</div>`;
+}
+function teamsView(){
+  return `<div class="teams">${TEAMS.map(t => {
+    const cap = db.captains[t.id], mine = held(t.id), ms = members(t.id);
+    return `<article class="team ${me?.team===t.id?"mine":""}"><h2>${t.name}</h2><p class="sm">${t.track}</p>
+    <h3>Team captain</h3>${ui.cap===t.id
+      ? `<div class="cap"><select id="capsel" aria-label="Captain of ${t.name}"><option value="">Nobody</option>${ms.map(m=>`<option${m.name===cap?" selected":""}>${esc(m.name)}</option>`).join("")}</select>${btn("saveCap",t.id,"Save")}</div>`
+      : `<div class="cap"><b class="${cap?"":"no"}">${cap?esc(cap):"Not yet chosen"}</b>${rules.captain(t.id)?btn("editCap",t.id,cap?"Change":"Set","ghost"):""}</div>`}
+    <h3>Members</h3><div class="mem">${ms.map(m=>`<span class="${m.name===cap?"isc":""}">${esc(m.name)}</span>`).join("")||'<p class="sm">Nobody yet</p>'}</div>
+    <h3>Problems claimed</h3>${mine.map(p=>`<div class="pr"><b>${p.id}</b><span>${esc(p.see)}</span></div>`).join("")||'<p class="sm" style="margin-top:8px">Nothing picked yet</p>'}</article>`;
+  }).join("")}</div>`;
+}
+function peopleView(){
+  return `<section class="panel"><h2>Give someone access</h2><p class="sm">Their email decides which team they can act for.</p>
+  <form class="pform" id="pform" novalidate><div><label for="pn">Name</label><input id="pn" autocomplete="off"></div><div><label for="pe">Google email</label><input id="pe" type="email" autocomplete="off"></div>
+  <div><label for="pt">Team</label><select id="pt">${teamOpts("t1")}<option value="">Organiser</option></select></div><button class="btn">Add</button></form></section>
+  <section class="panel"><h2>${db.people.length} people with access</h2>${db.people.map(p=>`<div class="ppl"><div><b>${esc(p.name)}</b><small>${esc(p.email)}</small></div>
+  ${p.team?`<select data-move="${esc(p.email)}" aria-label="Team for ${esc(p.name)}">${teamOpts(p.team)}</select>`:'<span class="sm">Organiser</span>'}
+  ${p===me?'<span class="sm">You</span>':ui.confirm===p.email?btn("removePerson",p.email,"Confirm","danger"):btn("ask",p.email,"Remove","ghost")}</div>`).join("")}</section>`;
+}
+const logView = () => `<section class="panel"><h2>Who did what</h2><p class="sm" style="margin-bottom:14px">Newest first</p>${db.log.map(l=>`<div class="lg"><span><b>${esc(l.by)}</b> ${esc(l.text)}</span><time>${new Date(l.at).toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</time></div>`).join("")}</section>`;
+
+function render(){
+  const tabs = [["problems","Problems"],["teams","Teams"]].concat(rules.admin()?[["people","People"],["log","Activity"]]:[]);
+  if (!tabs.some(t => t[0]===ui.tab)) ui.tab = "problems";
+  if (ui.filter==="mine" && !me?.team) ui.filter = "all";
+  $("tabs").innerHTML = tabs.map(t=>`<button role="tab" data-do="tab" data-id="${t[0]}" aria-selected="${ui.tab===t[0]}">${t[1]}</button>`).join("");
+  $("who").innerHTML = me
+    ? `<div><b>${esc(me.name)}</b><small>${me.team?"Team "+team(me.team).name:"Can manage every team"}</small></div>${btn("logout","","Sign out","ghost")}`
+    : `<div><b>Viewing only</b><small>Sign in to pick problems</small></div>${btn("login","","Sign in","main")}`;
+  const total = problems().length, left = problems().filter(p=>!db.claims[p.id]).length;
+  $("stat").innerHTML = `<div><b>${left}</b>still open</div><div><b>${total-left}</b>claimed</div>`;
+  $("note").innerHTML = !me ? "Anyone with the link can read the board. <b>Only listed team members can pick.</b>"
+    : rules.admin() ? "<b>You're an organiser.</b> You can assign or release any problem, and manage who has access."
+    : `You can claim any open problem for <b>${team(me.team).name}</b>. Problems held by other teams are locked.`;
+  $("as").innerHTML = `<option value="">Signed-out visitor</option><optgroup label="Organiser">${db.people.filter(p=>!p.team).map(opt).join("")}</optgroup>`
+    + TEAMS.map(t=>`<optgroup label="${t.name}">${members(t.id).map(opt).join("")}</optgroup>`).join("");
+  $("as").value = me?.email || "";
+  $("view").innerHTML = {problems:problemsView,teams:teamsView,people:peopleView,log:logView}[ui.tab]();
+}
+const opt = p => `<option value="${esc(p.email)}">${esc(p.name)}</option>`;
+
+let tt; const toast = m => { $("toast").textContent = m; clearTimeout(tt); tt = setTimeout(()=>$("toast").textContent="",3500); };
+const run = (fn,msg) => { try { fn(); ui.confirm = null; toast(msg); } catch(e){ toast(e.message); } render(); };
+const reset = () => Object.assign(ui,{confirm:null,adding:null,cap:null});
+
+/* ---------- events ---------- */
+const on = {
+  tab:id=>{reset();ui.tab=id}, filter:id=>{reset();ui.filter=id}, ask:id=>{ui.confirm=id}, cancel:()=>{ui.confirm=null},
+  openAdd:id=>{ui.adding=id}, closeAdd:()=>{ui.adding=null}, editCap:id=>{ui.cap=id},
+  logout:()=>{me=null;reset()}
+};
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-do]"); if (!b) return;
+  const act = b.dataset.do, id = b.dataset.id;
+  if (act==="login"){ $("lerr").hidden = true; $("login").showModal(); return; }
+  if (act==="closeLogin"){ $("login").close(); return; }
+  if (act==="claim") return run(()=>api.claim(id,me.team), id+" is now with "+team(me.team).name);
+  if (act==="claimFor"){ const t = $("for-"+id).value; return t ? run(()=>api.claim(id,t), id+" assigned to "+team(t).name) : toast("Choose a team first."); }
+  if (act==="release") return run(()=>api.release(id), id+" is open again");
+  if (act==="remove") return run(()=>api.remove(id), id+" removed");
+  if (act==="removePerson") return run(()=>api.removePerson(id), "Access removed");
+  if (act==="saveCap"){ const n = $("capsel").value; ui.cap = null; return run(()=>api.captain(id,n), "Captain saved"); }
+  on[act]?.(id); render();
+  if (act==="openAdd") ($("ateam")||$("a1")).focus();
+});
+document.addEventListener("submit", e => {
+  e.preventDefault();
+  if (e.target.id==="lform"){
+    try { api.signIn($("lemail").value); $("login").close(); $("lemail").value=""; reset(); render(); toast("Signed in as "+me.name); }
+    catch(x){ $("lerr").textContent = x.message; $("lerr").hidden = false; }
+  }
+  if (e.target.id==="addform"){
+    try { const id = api.add(e.target.dataset.track,$("a1").value,$("a2").value,$("a3").value,me.team||$("ateam").value); ui.adding=null; render(); toast(id+" added. It's open until a team claims it."); }
+    catch(x){ toast(x.message); $("a1").focus(); }
+  }
+  if (e.target.id==="pform"){
+    try { const n=$("pn").value; api.addPerson(n,$("pe").value,$("pt").value); render(); toast(n.trim()+" can now sign in"); }
+    catch(x){ toast(x.message); }
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.id==="as"){ me = db.people.find(p=>p.email===e.target.value)||null; reset(); render(); }
+  if (e.target.dataset.move) run(()=>api.movePerson(e.target.dataset.move,e.target.value),"Team changed");
+});
+document.addEventListener("input", e => { if (e.target.id==="q"){ ui.q = e.target.value.trim(); $("list").innerHTML = listHTML(); } });
+
+me = db.people[0];   // open the prototype as a Sankalp member
+render();
+}
+</script>
+</body>
+</html>
